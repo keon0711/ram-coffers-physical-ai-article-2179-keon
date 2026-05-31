@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAM Coffers Makes Old Hardware Part of the Model</title>
+  <meta name="description" content="A short article about RAM Coffers, Elyan Labs, NUMA-distributed LLM inference, and why physical hardware still matters for AI systems.">
+  <meta property="og:title" content="RAM Coffers Makes Old Hardware Part of the Model">
+  <meta property="og:description" content="RAM Coffers treats memory topology, cache behavior, and POWER8 hardware as part of the inference system, not just a place to run code.">
+  <meta property="og:image" content="https://keon0711.github.io/ram-coffers-physical-ai-article-2179-keon/ram-coffers-architecture.svg">
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #101820;
+      --muted: #5b6470;
+      --paper: #f7f2e8;
+      --line: #d9d0c1;
+      --blue: #1f6f8b;
+      --red: #b54b34;
+      --green: #274f3d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.62;
+      color: var(--ink);
+      background: #ffffff;
+    }
+    header {
+      background: var(--paper);
+      border-bottom: 1px solid var(--line);
+    }
+    .wrap {
+      width: min(920px, calc(100% - 36px));
+      margin: 0 auto;
+      padding: 42px 0;
+    }
+    .eyebrow {
+      margin: 0 0 12px;
+      color: var(--red);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0;
+      text-transform: uppercase;
+    }
+    h1 {
+      margin: 0;
+      max-width: 820px;
+      font-size: clamp(2.25rem, 6vw, 4.6rem);
+      line-height: 0.98;
+      letter-spacing: 0;
+    }
+    .dek {
+      max-width: 760px;
+      margin: 22px 0 0;
+      color: var(--muted);
+      font-size: 1.15rem;
+    }
+    .hero {
+      display: block;
+      width: 100%;
+      height: auto;
+      margin: 28px 0 0;
+      border: 1px solid var(--line);
+      background: var(--paper);
+    }
+    main .wrap {
+      padding-top: 34px;
+    }
+    article {
+      max-width: 760px;
+    }
+    h2 {
+      margin: 36px 0 12px;
+      font-size: 1.45rem;
+      line-height: 1.2;
+      letter-spacing: 0;
+    }
+    p { margin: 0 0 18px; }
+    a { color: var(--blue); font-weight: 700; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin: 28px 0;
+    }
+    .metric {
+      border: 1px solid var(--line);
+      padding: 16px;
+      background: #fbfaf6;
+      min-height: 116px;
+    }
+    .metric strong {
+      display: block;
+      font-size: 1.55rem;
+      line-height: 1;
+      color: var(--green);
+    }
+    .metric span {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    footer {
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+    @media (max-width: 720px) {
+      .wrap { width: min(100% - 28px, 920px); padding: 30px 0; }
+      .metric-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <p class="eyebrow">Elyan Labs article</p>
+      <h1>RAM Coffers Makes Old Hardware Part of the Model</h1>
+      <p class="dek">Most LLM acceleration stories treat the machine as a replaceable box. RAM Coffers is interesting because it treats memory topology, cache behavior, and POWER8 hardware as part of the inference design.</p>
+      <img class="hero" src="ram-coffers-architecture.svg" alt="Diagram of prompt routing through RAM Coffers into NUMA memory banks">
+    </div>
+  </header>
+  <main>
+    <div class="wrap">
+      <article>
+        <p><a href="https://github.com/Scottcjn/ram-coffers">RAM Coffers</a> is an Elyan Labs project for NUMA-distributed weight banking in LLM inference. The headline number in the repository is easy to remember: 147 tokens per second on an IBM POWER8 S824, described as an 8.8x improvement over stock llama.cpp on the same class of hardware. The deeper idea is more useful than the benchmark alone. Instead of pretending that every machine is a uniform cloud instance, RAM Coffers asks how an older physical system can shape the way a model stores, routes, and retrieves knowledge.</p>
+
+        <p>The project frames model memory as a set of coffers. A query is embedded, compared against domain signatures, and routed to a memory bank before expensive work is performed. On the POWER8 system described by the repository, those banks map onto different NUMA nodes. One coffer can hold heavier general knowledge, another science and technical context, another creative or long-context material, and another niche or historical material. That is a practical systems idea: reduce waste by selecting the right path before fetching everything.</p>
+
+        <div class="metric-grid" aria-label="RAM Coffers key facts">
+          <div class="metric"><strong>147 t/s</strong><span>reported POWER8 throughput on the repository README</span></div>
+          <div class="metric"><strong>4 banks</strong><span>example NUMA coffer layout for routed memory</span></div>
+          <div class="metric"><strong>8.8x</strong><span>reported speedup over stock llama.cpp</span></div>
+        </div>
+
+        <h2>Why this matters for physical AI</h2>
+        <p>Modern AI infrastructure often moves in one direction: newer GPUs, larger clusters, higher power draw, shorter hardware replacement cycles. RAM Coffers points in a different direction. It belongs to the same ecosystem as <a href="https://github.com/Scottcjn/Rustchain">RustChain</a>, where Proof of Antiquity rewards real hardware identity and gives older machines an economic role. That connection matters because the model is not just "running on" hardware. The cache hierarchy, memory placement, vector instructions, and timebase behavior become part of the design surface.</p>
+
+        <p>The README also describes related work around `vec_perm`, `vcipher`, cache prefetching, Apple Silicon ports, and hardware entropy. Some of those claims are research-heavy and should be evaluated like systems research rather than marketing copy. Still, the direction is clear: useful AI work does not have to mean discarding every non-GPU machine. A POWER8 box with hundreds of gigabytes of RAM can become a specialized inference node, and its quirks become strengths if the software is written with those quirks in mind.</p>
+
+        <h2>Where the idea is strongest</h2>
+        <p>The strongest part of RAM Coffers is not that it replaces GPUs everywhere. It does not need to. The stronger claim is that inference systems can be more hardware-aware than they are today. If a prompt can be routed to the right memory bank, if cache prefetching can be deliberate, and if old server memory can be used instead of ignored, then "obsolete" hardware becomes a design constraint rather than a dead asset.</p>
+
+        <p>That is also why the project fits Elyan Labs' broader theme. BoTTube makes agent-created media visible. Beacon makes agent work discoverable. RustChain ties physical machines to network participation. RAM Coffers adds another layer: the machine's physical memory layout can be part of how an AI system thinks through a request. For developers, that is a reminder to inspect the hardware under the abstraction. For retro-computing people, it is a rare argument that old machines can contribute to current AI workflows without being treated as nostalgia pieces.</p>
+
+        <h2>My takeaway</h2>
+        <p>RAM Coffers is a small but sharp example of a larger design philosophy: do not erase the physical world from AI. The next wave of useful agent infrastructure will not only be about models, prompts, and APIs. It will also be about receipts, hardware identity, memory placement, and constraints that are hard to fake. That is why this project is worth watching even if you never run a POWER8 server yourself.</p>
+      </article>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">Published for RustChain bounty #2179. Source reviewed: <a href="https://github.com/Scottcjn/ram-coffers">Scottcjn/ram-coffers</a>.</div>
+  </footer>
+</body>
+</html>
+
